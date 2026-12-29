@@ -1,0 +1,56 @@
+# Photographs every page of the Android app (light and dark) on an emulator, for the page reviewer.
+# Pictures go to the `page-gallery-shots` branch. They show layout only, not that blocking works.
+name: Page gallery
+on:
+  push:
+    branches: [page-gallery]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: page-gallery, cancel-in-progress: true }
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        working-directory: apps/android
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest 2>&1 | tee ../../build.log
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Photograph the pages
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb install -r apps/android/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r apps/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb shell am instrument -w -e gallery true -e class app.lockdin.GalleryTest app.lockdin.test/androidx.test.runner.AndroidJUnitRunner | tee gallery.log
+            adb exec-out run-as app.lockdin tar c -C files gallery > gallery.tar
+      - name: Publish
+        if: always()
+        run: |
+          grep -E "^(E|e): |error:" build.log | head -30 || true
+          mkdir -p out && { [ -s gallery.tar ] && tar -xf gallery.tar -C out || true; }
+          cp gallery.log out/ 2>/dev/null || true
+          sha=$(git rev-parse --short HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git worktree add --orphan -b shots ../shots
+          cp -r out/. ../shots/ && echo "Every page, from commit $sha (emulator, API 35, Pixel 6)." > ../shots/README.txt
+          cd ../shots && git add -A && git commit -qm "Page gallery for $sha" && git push -qf origin HEAD:page-gallery-shots
+          echo "::notice title=Gallery::$(ls gallery 2>/dev/null | wc -l) pictures"
