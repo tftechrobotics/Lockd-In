@@ -35,19 +35,23 @@ header h1{font-size:21px}header .sp{flex:1}#menu{display:none}
 <style>
 #stage{background:var(--stage);overflow:auto;display:flex;flex-direction:column}
 #bar{position:sticky;top:0;left:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#bar h2{font-size:20px}#bar .t{flex:1 1 150px}#bar button{padding:0 9px}#bar .m{font-size:14px;line-height:1.25}
-#livebox{padding:26px 24px 30px;display:grid;justify-items:center;gap:14px}#lnote{margin:0;max-width:56ch;text-align:center;color:var(--ink)}#shots{display:flex;gap:28px;padding:22px 24px 40px;margin:auto;align-items:flex-start}
+#bar h2{font-size:20px}#bar .t{flex:1 1 120px}#bar>div:last-child{white-space:nowrap}#bar button{padding:0 9px}#bar .m{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar button{min-height:40px}#bar .seg button{min-height:38px}
+#livebox{padding:22px 24px 20px;display:grid;justify-items:center;gap:14px}#lnote{margin:auto 0 0}#shots{display:flex;gap:28px;padding:22px 24px 40px;margin:auto;align-items:flex-start}
 figure{margin:0;flex:none}figcaption{font-size:14px;padding-top:8px;text-align:center}
 .shot{position:relative;cursor:crosshair;border-radius:26px;overflow:hidden;box-shadow:0 0 0 7px #17120e,0 18px 34px #0005;background:#888}
 .wide .shot{border-radius:8px;box-shadow:0 0 0 1px #0004,0 12px 24px #0003}
 .shot img{display:block;height:var(--h);width:auto;aspect-ratio:var(--r)}.wide .shot img{height:auto;width:min(1000px,80vw)}
 .pin{position:absolute;transform:translate(-50%,-50%);min-height:0;padding:0;width:30px;height:30px;border-radius:50%;background:var(--pin);color:#fff;font-weight:600;font-size:15px;box-shadow:0 0 0 2px #fff,0 2px 6px #0007}
 .pin:hover{background:#a83312}.pin.done{background:#6b645c}.pin.new,.pin.sel{outline:3px solid var(--pin);outline-offset:4px}
-.dev{position:relative;width:calc(412px*var(--z));height:calc(915px*var(--z));border-radius:calc(44px*var(--z));overflow:hidden;box-shadow:0 0 0 8px #17120e,0 18px 34px #0005;background:#F5F0E6}
+.dev{position:relative;width:var(--w);height:var(--hh);border-radius:calc(var(--w)*.107);overflow:hidden;box-shadow:0 0 0 8px #17120e,0 18px 34px #0005;background:#F5F0E6}
 .dev.w{width:min(1100px,calc(100vw - 48px));height:720px;border-radius:8px;box-shadow:0 0 0 1px #0004,0 12px 24px #0003}
-.dev iframe{border:0;width:412px;height:915px;transform:scale(var(--z));transform-origin:0 0;display:block}.dev.w iframe{width:100%;height:100%;transform:none}
+.dev iframe{border:0;width:100%;height:100%;display:block}#webf{zoom:1}
 .ov{position:absolute;inset:0;cursor:crosshair;touch-action:pan-y}.cm .dev{outline:3px solid var(--pin);outline-offset:12px}
 #mode [aria-pressed=true]{background:var(--ink)}#mode [data-mode=comment][aria-pressed=true]{background:var(--pin);color:#fff}
+#goes{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;background:var(--ink);color:var(--on);border-radius:12px;padding:6px 6px 6px 14px}
+#goes button{background:var(--on);color:var(--ink);font-weight:600;white-space:nowrap}#goes button:hover{opacity:.88}
+.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:15px;line-height:1.3}.sw input{appearance:none;flex:none;width:44px;height:26px;border-radius:13px;border:1.5px solid var(--edge);background:var(--soft);padding:0;position:relative;margin:0;cursor:pointer}
+.sw input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--mute);top:3.5px;left:4px;transition:left .15s}.sw input:checked{background:var(--ink)}.sw input:checked::after{left:21px;background:var(--on)}
 .th{width:104px;border-radius:8px;border:1px solid var(--line);display:block;margin:8px 0 2px}
 #grid{padding:16px 20px 50px}#grid h2{font-size:20px;margin:22px 0 10px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 14px}
 .g button{padding:0;text-align:start;display:block;min-height:0;font-size:15px;line-height:1.25}.g button:hover{background:none;text-decoration:underline}
@@ -61,8 +65,8 @@ figure{margin:0;flex:none}figcaption{font-size:14px;padding-top:8px;text-align:c
 <div class="seg" role="group" aria-label="Theme"><button data-theme-pick="light">Light</button><button data-theme-pick="dark">Dark</button></div>
 <div class="seg" role="group" aria-label="Size"><button data-size="fit">Fit</button><button data-size="big">Large</button></div>
 <button id="again" title="Reset this page and replay its animation">Restart</button><button id="photo" aria-pressed="false" title="Pictures from the Android version, with the scrolled parts">Photos</button>
-<div><button id="prev" aria-label="Previous page">← Prev</button><button id="next" aria-label="Next page">Next →</button></div></div>
-<div id="stagein"><div id="livebox"><div class="dev" id="dev"><iframe id="live" title="Live app preview" src="live/index.html"></iframe><iframe id="webf" title="Live web page preview" hidden></iframe><div class="ov" id="ov" hidden></div></div><p class="m" id="lnote"></p></div><div id="shots" hidden></div></div></div>
+<div><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></div></div>
+<div id="stagein"><div id="livebox"><div class="dev" id="dev"><iframe id="live" title="Live app preview" src="live/index.html"></iframe><iframe id="webf" title="Live web page preview" hidden></iframe><div class="ov" id="ov" hidden></div></div></div><div id="shots" hidden></div></div></div>
 <div id="view-grid" hidden><div id="grid"></div></div>
 <div id="view-todo" hidden><div id="todo"></div></div>
 </main>
@@ -77,20 +81,23 @@ form{display:grid;gap:10px;background:var(--soft);border-radius:12px;padding:14p
 .c p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.c.done p.tx{text-decoration:line-through;color:var(--mute)}.c .re{background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:6px}.c .row button{padding:0 8px;min-height:40px;font-weight:600;font-size:15px;text-decoration:underline}
 #state{font-size:15px;background:var(--soft);padding:10px 12px;border-radius:8px}
 @media(max-width:1100px){body{grid-template-columns:220px minmax(0,1fr) 290px}}
-@media(max-width:860px){html,body{height:auto}body{display:block}#menu{display:block;border:1px solid var(--edge)}header{position:sticky;top:0;background:var(--bg);z-index:6}header h1{font-size:18px}header .sp{display:none}header .seg{width:100%}header .seg button{flex:1;padding:0 6px}
+@media(max-width:860px){#goes{position:fixed;top:8px;left:12px;right:12px;z-index:9;box-shadow:0 8px 24px #0006}html,body{height:auto}body{display:block}#menu{display:block;border:1px solid var(--edge)}header{position:sticky;top:0;background:var(--bg);z-index:6}header h1{font-size:18px}header .sp{display:none}header .seg{width:100%}header .seg button{flex:1;padding:0 6px}
 #side{display:none;position:fixed;inset:0;z-index:9;padding:16px 12px}#side.open{display:block}#panel{border-left:0;border-top:1px solid var(--line)}
 #bar{position:static}#shots{margin:0;overflow-x:auto;scroll-snap-type:x proximity;gap:20px}figure{scroll-snap-align:center}
 #panel form{position:fixed;inset:auto 0 0;z-index:8;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0006;padding-bottom:22px}#panel form textarea{min-height:76px}}
 </style>
 <aside id="panel" aria-label="Comments on this page">
 <div id="state" hidden></div>
+<div id="goes" role="status" hidden><span id="gt"></span><button id="gb">Open it</button></div>
 <div class="vd" role="group" aria-label="Verdict for this page"><button data-v="ok">Looks good</button><button data-v="changes">Needs changes</button></div>
 <form id="form" hidden><strong id="where"></strong><textarea id="text" maxlength="4000" aria-label="Comment" placeholder="What should change here?"></textarea>
 <div class="kinds" id="kinds" role="radiogroup" aria-label="Type"><label><input type="radio" name="kind" value="Change" checked>Change</label><label><input type="radio" name="kind" value="Remove">Remove</label><label><input type="radio" name="kind" value="Add">Add</label><label><input type="radio" name="kind" value="Bug">Bug</label><label><input type="radio" name="kind" value="Question">Question</label></div>
 <div class="row"><button class="main" id="save">Save comment</button><button type="button" id="cancel">Cancel</button></div></form>
 <div class="row" id="hint"><span class="m" style="flex:1 1 160px" id="hinttext">Click anywhere on a screen to pin a comment.</span></div>
+<label class="sw" id="fl"><input type="checkbox" id="follow" role="switch"><span>Let buttons open other pages</span></label>
 <button id="whole" class="main">Comment on whole page</button>
 <div><h2 id="ch"></h2><div id="cs"></div></div>
+<p class="m" id="lnote"></p>
 </aside>
 <script src="pages.js"></script><script src="shots.js"></script>
 <script>
@@ -99,7 +106,7 @@ const $=i=>document.getElementById(i),P=[],by={},SH=window.SHOTS;
 for(const[g,l]of GROUPS)for(const[id,t,n]of l)if(SH[id]){by[id]={id,t,n,g};P.push(by[id])}
 const ls={get(k){try{return localStorage.getItem('lir-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('lir-'+k,v)}catch{}}};
 let cur=by[location.hash.slice(1)]?location.hash.slice(1):by[ls.get('page')]?ls.get('page'):P[0].id,view='page',theme=ls.get('theme')==='dark'?'dark':'light',size=ls.get('size')||'fit';
-let mode='use',photo=false,alive=false,dead=false,lastShown='',stuck=0;
+let mode='use',photo=false,alive=false,dead=false,follow=ls.get('follow')==='1',lastShown='',stuck=0;
 let C=[],V={},db=null,draft=null,sel=null,filter='open',ready=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const of=id=>C.filter(c=>c.page===id).sort((a,b)=>a.at-b.at),open=id=>of(id).filter(c=>c.status!=='done');
@@ -128,25 +135,32 @@ function shots(){const p=by[cur],s=SH[cur],box=$('shots');$('title').textContent
   f.append(d,el('figcaption','',(t==='light'?'Light':'Dark')+(s[t]>1?(i===1?', top':`, scrolled ${i-1}`):'')));box.append(f)}
  press('[data-theme-pick]','themePick',theme);press('[data-size]','size',size);
  const i=P.indexOf(p);$('prev').disabled=!i;$('next').disabled=i===P.length-1;live();fit();pins()}
-function fit(){const r=$('stage').clientHeight||innerHeight,m=innerWidth<861;$('dev').style.setProperty('--z',m?Math.min(1,(innerWidth-56)/412).toFixed(3):size==='big'?1.15:Math.max(.55,Math.min(1.1,(r-$('bar').offsetHeight-112)/915)).toFixed(3));$('shots').style.setProperty('--h',size==='big'?'1100px':Math.max(480,Math.min(innerWidth<861?innerHeight*.72:r-$('bar').offsetHeight-90,1000))+'px')}
+function fit(){const r=$('stage').clientHeight||innerHeight,m=innerWidth<861,z=m?Math.min(1,(innerWidth-56)/412):size==='big'?1.25:Math.max(.42,Math.min(1.15,(r-$('bar').offsetHeight-44)/915)),q=devicePixelRatio||1,px=v=>Math.round(v*q)/q,D=$('dev'),even=v=>{let best=Math.round(v),e=1;for(let k=Math.round(v);k>v-20;k--){const f=Math.abs(k*q-Math.round(k*q));if(f<e-.004){e=f;best=k}if(f<.004)break}return best};
+ // a size that is whole in both page and screen pixels (it matters at 125% and 150% display scaling), so nothing is resampled
+ D.style.setProperty('--w',even(412*z)+'px');D.style.setProperty('--hh',even(915*z)+'px');D.style.left='0px';D.style.top='0px';const b=D.getBoundingClientRect();D.style.left=px(b.left)-b.left+'px';D.style.top=px(b.top)-b.top+'px';$('shots').style.setProperty('--h',size==='big'?'1100px':Math.max(480,Math.min(innerWidth<861?innerHeight*.72:r-$('bar').offsetHeight-90,1000))+'px')}
 // ---- The live app ----
 const WEB={'web-partner':'partner','web-request':'request','web-admin':'admin'},webOf=id=>{const k=Object.keys(WEB).find(k=>id.startsWith(k));return k&&WEB[k]};
 const hasLive=id=>!id.startsWith('widget')&&(webOf(id)||!dead),isLive=()=>!photo&&hasLive(cur);
 const send=m=>$('live').contentWindow.postMessage({to:'lockdin',...m},'*');
-function live(){const on=isLive(),w=webOf(cur);$('livebox').hidden=!on;$('shots').hidden=on;$('photo').disabled=!hasLive(cur);$('photo').setAttribute('aria-pressed',!on);$('again').hidden=!on;$('mode').hidden=!on;
+let gt=0;const goes=id=>{clearTimeout(gt);$('goes').hidden=!id;if(!id)return;$('gt').textContent='That opens “'+by[id].t+'”';$('gb').onclick=()=>{goes(null);go(id)};gt=setTimeout(()=>goes(null),7000)};
+/** The app has moved on by itself (follow is on): select that page here without reopening it. */
+function follows(id){if(draft)return;cur=id;sel=null;ls.set('page',id);history.replaceState(null,'','#'+id);const p=by[id];$('title').textContent=p.t;$('note').textContent=[p.g,p.n].filter(Boolean).join(' · ');side();list();pins();const i=P.indexOf(p);$('prev').disabled=!i;$('next').disabled=i===P.length-1;const a=document.querySelector('#list [aria-current]');a&&a.scrollIntoView({block:'nearest'})}
+$('follow').checked=follow;$('follow').onchange=()=>{follow=$('follow').checked;ls.set('follow',follow?'1':'0');goes(null);if(webOf(cur))live();else send({follow})};
+function live(){goes(null);$('fl').hidden=!isLive();const on=isLive(),w=webOf(cur);$('livebox').hidden=!on;$('shots').hidden=on;$('photo').disabled=!hasLive(cur);$('photo').setAttribute('aria-pressed',!on);$('again').hidden=!on;$('mode').hidden=!on;
  $('stage').classList.toggle('cm',on&&mode==='comment');$('ov').hidden=mode!=='comment';press('[data-mode]','mode',mode);
- $('hinttext').textContent=!on?'Click anywhere on a picture to pin a comment.':mode==='comment'?'Click the spot you want to change. Your comment keeps a small picture of the screen as it is now.':'Tap around as you would on your phone. To leave a note, switch to Comment.';
+ $('hinttext').textContent=!on?'Click anywhere on a picture to pin a comment.':mode==='comment'?'Click the spot you want to change. Your comment keeps a small picture of the screen as it is now.':'Tap anything to try it. You stay on this page. To leave a note, switch to Comment.';
  $('lnote').textContent=cur.startsWith('widget')?'':w?'Sample data. The PIN is 1234, and any admin password works.':dead?'':'Sample data, running your real screens. Android’s own screens, real blocking and sound don’t run here.';
- $('live').hidden=!!w;$('webf').hidden=!w;$('dev').classList.toggle('w',cur.startsWith('web-admin'));if(!on)return;
- const key=cur+theme;if(w){$('webf').src='about:blank';setTimeout(()=>$('webf').src=`live/${w}.html#${cur}.${theme}`,0)}else if(alive){clearTimeout(stuck);stuck=setTimeout(()=>state('The live app is taking a while. Press Restart, or switch to Photos.'),15000);send({id:cur,dark:theme==='dark',still:false})}lastShown=key}
+ $('note').title=$('note').textContent;$('live').hidden=!!w;$('webf').hidden=!w;$('dev').classList.toggle('w',cur.startsWith('web-admin'));if(!on)return;
+ const key=cur+theme;if(w){$('webf').src='about:blank';setTimeout(()=>$('webf').src=`live/${w}.html#${cur}.${theme}.${follow?'follow':'stay'}`,0)}else if(alive){clearTimeout(stuck);stuck=setTimeout(()=>state('The live app is taking a while. Press Restart, or switch to Photos.'),15000);send({id:cur,dark:theme==='dark',still:false,follow})}lastShown=key}
 addEventListener('message',e=>{if(e.source!==$('live').contentWindow&&e.source!==$('webf').contentWindow||e.data?.from!=='lockdin')return;const d=e.data;
  if(d.ready){alive=true;if(!webOf(cur))live()}if(d.shown){clearTimeout(stuck);if(/live app|taking a while/.test($('state').textContent))state('');if(d.missed)state('This page opened one step early: tap “'+d.missed.replace(/^[#@=>]/,'')+'” to reach it.')}
+ if(d.nav&&by[d.nav]&&d.nav!==cur&&view==='page')d.stay?goes(d.nav):follows(d.nav);
  if(d.key&&snaps[d.key]){snaps[d.key](d.snap||null);delete snaps[d.key]}
  if(d.error&&!alive){dead=true;state('The live app can’t run in this browser, so you’re seeing pictures instead.');if(view==='page')shots()}else if(d.error)state('The live app stopped. Press Restart.')});
 setTimeout(()=>{if(!alive&&!dead&&!webOf(cur))state('Still starting the live app. The first load is about 15 MB; Photos works meanwhile.')},12000);
 const snaps={};let sk=0;const snapshot=()=>webOf(cur)||!alive?Promise.resolve(null):new Promise(r=>{const k='s'+(++sk);snaps[k]=r;send({snap:k});setTimeout(()=>{if(snaps[k]){delete snaps[k];r(null)}},1200)});
 $('ov').onclick=async e=>{if(e.target.closest('.pin'))return;const b=$('ov').getBoundingClientRect(),o={theme,part:0,x:+((e.clientX-b.left)/b.width).toFixed(4),y:+((e.clientY-b.top)/b.height).toFixed(4)};const s=snapshot();begin(o);const p=await s;if(draft&&draft.x===o.x&&draft.y===o.y)draft.snap=p};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;if(mode==='use'&&draft&&!$('text').value.trim())end();const on=isLive();$('stage').classList.toggle('cm',on&&mode==='comment');$('ov').hidden=mode!=='comment';press('[data-mode]','mode',mode);$('hinttext').textContent=mode==='comment'?'Click the spot you want to change. Your comment keeps a small picture of the screen as it is now.':'Tap around as you would on your phone. To leave a note, switch to Comment.';pins()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;if(mode==='use'&&draft&&!$('text').value.trim())end();const on=isLive();$('stage').classList.toggle('cm',on&&mode==='comment');$('ov').hidden=mode!=='comment';press('[data-mode]','mode',mode);$('hinttext').textContent=mode==='comment'?'Click the spot you want to change. Your comment keeps a small picture of the screen as it is now.':'Tap anything to try it. You stay on this page. To leave a note, switch to Comment.';pins()});
 $('again').onclick=()=>{state('');if(!webOf(cur)&&!alive){$('live').src='live/index.html';return}mode='use';live();pins()};
 $('photo').onclick=()=>{photo=!photo;shots()};
 function pins(){const ov=$('ov');ov.replaceChildren();if(isLive()){const put=(c,l,k)=>{const b=el('button','pin '+k,l);b.style.left=c.x*100+'%';b.style.top=c.y*100+'%';ov.append(b);return b};
@@ -199,7 +213,7 @@ document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=b.datase
 $('find').oninput=side;$('menu').onclick=()=>{const o=$('side').classList.toggle('open');$('menu').setAttribute('aria-expanded',o)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('side').classList.contains('open'))$('side').classList.remove('open');else if(draft&&!$('text').value.trim())end();return}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('form').requestSubmit();return}if(view!=='page')return;if(mode==='use'&&document.activeElement?.tagName==='IFRAME')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
-addEventListener('resize',fit);addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(by[h]&&h!==cur)go(h)});
+addEventListener('resize',fit);let sc=0;$('stage').addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>alive&&send({paint:true}),90)},{passive:true});addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>alive&&send({paint:true}),90)},{passive:true});addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(by[h]&&h!==cur)go(h)});
 function refresh(){side();if(view==='page'){pins();list()}else if(view==='todo')todo();else grid()}
 const hot=self.claude&&claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>({cur,theme,draft,text:$('text').value}));
 const boot=d=>{if(d&&by[d.cur]){cur=d.cur;theme=d.theme}go(cur);connect().then(()=>{if(d&&d.draft&&d.text&&db)begin({...d.draft,text:d.text}),$('text').value=d.text})};

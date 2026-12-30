@@ -10,13 +10,33 @@ H = os.path.dirname(os.path.abspath(__file__)); APP = f"{H}/../android/app/src/m
 shutil.rmtree(G, ignore_errors=True)
 files = [f"{d}/{f}" for d in ("ui", "engine", "state") for f in sorted(os.listdir(f"{S}/{d}"))]
 files += ["enforce/BlockPolicy.kt", "enforce/EnforcerStatus.kt", "audio/AudioModel.kt"]
+G_ = "preview.guarded"
+NULLABLE = lambda v, t, on, off: (rf"var {v} by remember(?:Saveable)? \{{ mutableStateOf<{t}\?>\(null\) \}}", f'var {v} by remember {{ {G_}<{t.replace(chr(92), "")}?>(null) {{ if (it != null) "{on}" else "{off}" }} }}')
+FLAG = lambda v, first, on, off: (rf"var {v} by rememberSaveable \{{ mutableStateOf\({first}\) \}}", f'var {v} by remember {{ {G_}({first.replace(chr(92), "")}) {{ if (it) "{on}" else "{off}" }} }}')
+# Moves between screens go through Nav.kt, so the preview can stay on the page being reviewed.
 PATCH = {
-    "state/Store.kt": [(r"@Volatile private var shared: Store", "var shared: Store")],  # the block screen reads the shared store
-    "ui/PartnerUi.kt": [(r"(?<![A-Za-z])Dialog\(onDismissRequest", "preview.TrackedDialog(onDismissRequest")],
+    "state/Store.kt": [(r"@Volatile private var shared: Store", "var shared: Store"),  # the block screen reads the shared store
+        (r"state = fn\(state\)", "state = preview.gate(state, fn(state))")],
+    "state/HistoryStore.kt": [(r"fun delete\(id: String\) = set\(", 'fun delete(id: String) = if (!preview.Nav.allow("history")) Unit else set(')],
+    "ui/LockdInApp.kt": [(r"var route by rememberSaveable \{ mutableStateOf\(Route.FOCUS\) \}", f"var route by remember {{ {G_}(Route.FOCUS) {{ preview.Nav.route(it) }} }}"),
+        (r"var lastTab by rememberSaveable \{ mutableStateOf\(Route.FOCUS\) \}", f"var lastTab by remember {{ {G_}(Route.FOCUS) {{ null }} }}"),
+        (r"var editing by remember \{ mutableStateOf<ScheduledSession\?>\(null\) \}", f'var editing by remember {{ {G_}<ScheduledSession?>(null) {{ if (it == null) "schedule" else if (it.id.isEmpty()) "schedule-new" else "schedule-edit" }} }}'),
+        NULLABLE("editingProfile", "String", "profile-apps", "profile-summary"), NULLABLE("viewingProfile", "String", "profile-summary", "profiles"),
+        NULLABLE("editingPreset", "String", "preset-edit", "profiles"), NULLABLE("editingPlace", r"app\.lockdin\.engine\.Place", "place-edit", "settings-calendar")],
+    "ui/FocusScreen.kt": [FLAG("composing", r"SetupReturn\.pending != null \|\| UnlockedTry\.pending", "setup", "home"), FLAG("viewingLast", "false", "recap", "home"),
+        (r"var pending by androidx.compose.runtime.mutableStateOf\(false\)", f'var pending by {G_}(false) {{ if (it) "setup-unlocked" else null }}')],
+    "ui/HistoryScreen.kt": [NULLABLE("openId", "String", "history-entry", "history")],
+    "ui/OtherScreens.kt": [(r"var page by mutableStateOf<SettingsPage\?>\(null\)", f"var page by {G_}<SettingsPage?>(null) {{ preview.Nav.settings(it) }}")],
+    "ui/Onboarding.kt": [(r"var step by rememberSaveable \{ mutableIntStateOf\(-1\) \}", f"var step by remember {{ {G_}(-1) {{ preview.Nav.step(it) }} }}"),
+        (r"(val pager = .*\n)", r"\1    preview.PagerStay(pager)\n")],
+    "ui/PartnerUi.kt": [(r"(?<![A-Za-z])Dialog\(onDismissRequest", "preview.TrackedDialog(onDismissRequest"),
+        FLAG("endEarly", "false", "partner-end-early", "session-partner"), FLAG("chat", "false", "admin-messages", "session-partner")],
 }
 for f in files:
     t = open(f"{S}/{f}").read()
     t = t.replace("import androidx.compose.foundation.layout.safeDrawing", "import preview.safeDrawing")
+    for w in ("AlertDialog", "DropdownMenu"):  # counted, so a page that is a pop-up can reopen itself
+        t = t.replace(f"import androidx.compose.material3.{w}\n", f"import preview.{w}\n").replace(f"androidx.compose.material3.{w}(", f"preview.{w}(")
     t = t.replace("Dispatchers.IO", "Dispatchers.Default")  # one thread in a browser
     for a, b in PATCH.get(f, []):
         t, n = re.subn(a, b, t); assert n, (f, a)
