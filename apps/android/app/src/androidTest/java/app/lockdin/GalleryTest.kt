@@ -301,6 +301,8 @@ class GalleryTest {
                 inst.runOnMainSync { real.update { it.copy(onboarded = true, theme = if (d) ThemeChoice.DARK else ThemeChoice.LIGHT, active = s) } }
                 ctx.startActivity(BlockActivity.intent(ctx, pkg, site)); Thread.sleep(2_500)
                 inst.uiAutomation.takeScreenshot()?.let { save(it, "$name.${if (d) "dark" else "light"}.1") }
+                // Close it, so the next theme opens a fresh block screen.
+                sh("input keyevent KEYCODE_BACK"); Thread.sleep(1_500)
             }
         } finally { inst.runOnMainSync { real.clearAll() }; Thread.sleep(1_500) }
     }
