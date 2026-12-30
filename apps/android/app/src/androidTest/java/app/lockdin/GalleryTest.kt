@@ -160,6 +160,8 @@ class GalleryTest {
         reporting = state.active?.id
         rule.setContent { LockdInApp(store, clock, zone, dark.value, history = hist) }
         rule.waitForIdle()
+        // The lock closes with a short animation once blocking is confirmed; photograph it after that.
+        if (state.active != null) { Thread.sleep(1_600); rule.waitForIdle(); Thread.sleep(900); rule.waitForIdle() }
     }
     private fun save(bmp: Bitmap, file: String) {
         val dir = File(ctx.filesDir, "gallery").apply { mkdirs() }
@@ -178,19 +180,19 @@ class GalleryTest {
         rule.waitForIdle(); Thread.sleep(150)
     }
     /** One page, light then dark. With [scroll], also the parts below the fold. */
-    private fun page(name: String, scroll: Boolean = false) {
+    private fun page(name: String, scroll: Boolean = false, max: Int = 6) {
         for (d in listOf(false, true)) {
             theme(d)
             val t = if (d) "dark" else "light"
             var prev = root(); save(prev, "$name.$t.1")
             var n = 1
-            while (scroll && n < 6) {
-                drag(0.78f, 0.28f)
+            while (scroll && n < max) {
+                drag(0.68f, 0.22f)
                 val next = root()
                 if (next.sameAs(prev)) break
                 n++; save(next, "$name.$t.$n"); prev = next
             }
-            repeat(if (n > 1) n + 1 else 0) { drag(0.3f, 0.85f) }
+            repeat(if (n > 1) n + 2 else 0) { drag(0.25f, 0.7f) }
         }
         theme(false)
     }
@@ -227,7 +229,7 @@ class GalleryTest {
             store = Store(AppState()) {}
             rule.mainClock.autoAdvance = false
             rule.setContent { app.lockdin.ui.LockdInTheme(dark.value) { app.lockdin.ui.SplashScreen {} } }
-            rule.mainClock.advanceTimeBy(2_000)
+            rule.mainClock.advanceTimeBy(1_650)
             save(rule.onRoot().captureToImage().asAndroidBitmap(), "splash.light.1")
         } finally { sh("settings put global animator_duration_scale 0") }
     }
@@ -238,7 +240,7 @@ class GalleryTest {
 
     // ---- Focus ----
     @Test fun home() { launch(lived); page("home") }
-    @Test fun homeLastSession() { launch(lived.copy(lastSession = session(200).copy(blocked = mapOf("site:youtube.com" to 3)))); page("home-last-session") }
+    @Test fun homeLastSession() { launch(lived.copy(lastSession = session(200).copy(blocked = mapOf("site:youtube.com" to 3)))); page("home-last-session", true) }
     @Test fun homeBackground() { launch(lived.copy(backdrop = "LIBRARY")); page("home-background") }
     @Test fun homeNoPermissions() { permissions(false); launch(lived); page("home-no-permission"); tag("start-session"); page("setup-no-permission") }
     @Test fun setup() {
@@ -251,7 +253,7 @@ class GalleryTest {
     @Test fun setupMusic() { launch(lived); tag("start-session"); tap("Session options"); tap("Choose music"); dialog("setup-music") }
     @Test fun setupPreset() { launch(lived); tag("start-session"); tap("Session options"); tap("Save as preset"); dialog("setup-save-preset") }
     @Test fun unlockedSetup() {
-        launch(lived); pastDays(30); tag("tab-history"); page("history-goal", true)
+        launch(lived); pastDays(30); tag("tab-history"); page("history-goal", true, max = 2)
         rule.onNodeWithTag("history-list").performScrollToNode(hasText("Try an unlocked session"))
         tap("Try an unlocked session"); page("setup-unlocked")
     }
