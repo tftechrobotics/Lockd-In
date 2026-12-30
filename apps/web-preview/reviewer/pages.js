@@ -1,0 +1,68 @@
+// Every page, in the order a person meets them: [id, title, what it is / how you get there].
+window.GROUPS = [
+ ["First run", [
+  ["splash","Opening splash","Plays once when the app opens. Press Restart to replay it."],
+  ["welcome-1","Welcome slide 1","First thing a new user sees."],
+  ["welcome-2","Welcome slide 2",""],["welcome-3","Welcome slide 3",""],
+  ["welcome-4","Welcome slide 4","Last slide, leads to the account."],
+  ["account-create","Create account","Setup step 1 of 4."],["account-signin","Sign in","From “I already have an account”."],
+  ["first-profile","First profile","Setup step 2: name it and pick apps to block."],
+  ["first-blocking","Turn on blocking","Setup step 3."],["first-partner","Add a partner","Setup step 4, optional."],
+  ["home-first","Home, brand new","Right after setup, before any session."]]],
+ ["Tour", [["tour-1","Tour 1: Start here","Opened from Settings › Help and tour."],["tour-2","Tour 2: What’s next",""],["tour-3","Tour 3: Schedule",""],["tour-4","Tour 4: Profiles",""],["tour-5","Tour 5: History",""],["tour-6","Tour 6: Settings",""]]],
+ ["Focus", [
+  ["home","Home","With a planned session and a preset."],
+  ["home-last-session","Home, after a session","The last session stays until dismissed."],
+  ["home-background","Home with library background","Backgrounds are off by default."],
+  ["home-no-permission","Home, blocking not set up",""],
+  ["setup","New session","Task, length and profile."],
+  ["setup-custom","New session, custom length",""],
+  ["setup-options","New session, options open","Rounds, music, ending early, presets."],
+  ["setup-rounds","New session, rounds and breaks",""],
+  ["setup-ending-early","Ending early menu","Popup in session options."],
+  ["setup-music","Choose music","Popup in session options."],
+  ["setup-save-preset","Save as preset","Popup in session options."],
+  ["setup-no-permission","New session, blocking not set up",""],
+  ["setup-unlocked","New unlocked session","Offered after a 30-day streak."]]],
+ ["During a session", [
+  ["session","Focusing",""],["session-background","Focusing with background and quote",""],
+  ["session-timer-only","Focusing, timer only","The profile blocks nothing."],
+  ["session-details","Focusing, details open",""],["session-audio","Focusing, audio controls",""],
+  ["session-questions","Question timer","Optional timer for each problem."],
+  ["session-break","Break",""],["session-need-out","Need out?","Ending a delayed session early."],
+  ["session-unlocking","Unlock countdown",""],["session-locked","Locked session","Only emergency recovery ends it."],
+  ["session-emergency","Emergency recovery",""],["recap","Session complete","Summary after a session."]]],
+ ["Partner", [
+  ["session-partner","Partner session, details",""],["partner-end-early","Ask partner to end early",""],
+  ["partner-code","Use the partner’s code",""],["partner-emergency","Emergency end without partner",""],
+  ["admin-messages","Message admin",""]]],
+ ["Block screen", [["block-app","App blocked","What covers a blocked app."],["block-site","Website blocked",""],["block-music","Music time is up","For limited music apps."]]],
+ ["Schedule", [
+  ["schedule-empty","Schedule, empty",""],["schedule","Schedule",""],["schedule-new","New planned session",""],
+  ["schedule-one-time","New one-time session",""],["schedule-auto-start","Start automatically?",""],
+  ["schedule-edit","Edit planned session",""],["schedule-delete","Delete planned session",""]]],
+ ["Profiles", [
+  ["profiles-empty","Profiles, empty",""],["profiles","Profiles and presets",""],["profile-new","New profile",""],
+  ["profile-summary","Profile summary",""],["profile-apps","Edit profile: Apps",""],
+  ["profile-apps-help","Edit profile: how blocking works",""],["profile-websites","Edit profile: Websites",""],
+  ["profile-audio","Edit profile: Audio",""],["profile-audio-limited","Edit profile: limited music apps",""],
+  ["profile-delete","Delete profile",""],["preset-edit","Edit preset",""],["preset-delete","Delete preset",""]]],
+ ["History", [
+  ["history-empty","History, empty",""],["history","History",""],["history-streak-rules","How streaks work",""],
+  ["history-goal","History, 30-day goal reached",""],["history-entry","One session",""],["history-delete","Delete a session",""]]],
+ ["Settings", [
+  ["settings","Settings",""],["settings-background","Settings over a background",""],
+  ["settings-account","Account, signed in",""],["settings-account-out","Account, signed out",""],["settings-account-delete","Delete account",""],
+  ["settings-blocking","Blocking, set up",""],["settings-blocking-off","Blocking, not set up",""],["settings-accessibility","Accessibility explanation","Shown before Android’s own screen."],
+  ["settings-ending","Ending early",""],["settings-partner-new","Ending early, add a partner",""],["settings-partner","Ending early, partner added",""],["settings-partner-remove","Remove partner",""],
+  ["settings-notifications","Notifications",""],["settings-sessions","Sessions",""],
+  ["settings-look","Look and messages",""],["settings-app-message","Message for an app",""],
+  ["settings-calendar","Calendar and places",""],["place-edit","New place",""],
+  ["settings-data","History and data",""],["settings-delete-history","Delete all history",""],["settings-delete-data","Delete Lockd In data",""],
+  ["settings-help","Help and tour",""]]],
+ ["Outside the app", [
+  ["widget-idle","Home screen widget, idle",""],["widget-running","Home screen widget, focusing",""],
+  ["web-partner-new","Partner link: set a PIN","Web page your partner opens."],["web-partner-pin","Partner link: enter PIN",""],["web-partner-code","Partner link: current code",""],
+  ["web-request","End-early request","Web page from the request message."],["web-request-answer","End-early request: decide",""],["web-request-done","End-early request: allowed",""],
+  ["web-admin-signin","Admin sign in","Your web console. Not switched on yet."],["web-admin","Admin console",""]]],
+];

@@ -1,0 +1,6 @@
+build/
+.gradle/
+.kotlin/
+kotlin-js-store/
+generated/
+src/wasmJsMain/resources/assets.json
